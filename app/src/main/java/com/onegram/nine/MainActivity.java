@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         LinearLayout messages=vertical(); pad(messages,14,14,14,12);
         ScrollView sc=new ScrollView(this); sc.addView(messages); body.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
         for(Msg m:c.msgs) addBubble(messages,m);
-        LinearLayout composer=horizontal(); composer.setBackground(card); pad(composer,12,9,12,9);
+        LinearLayout composer=horizontal(); composer.setBackgroundColor(card); pad(composer,12,9,12,9);
         EditText input=new EditText(this); input.setSingleLine(true); input.setHint("Сообщение"); input.setTextSize(14); input.setBackground(shape(bg,22)); pad(input,14,3,14,3);
         composer.addView(input,new LinearLayout.LayoutParams(0,dp(46),1));
         TextView send=text("➤",21,Color.WHITE,true); send.setGravity(Gravity.CENTER); send.setBackground(shape(accent,30)); LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(dp(46),dp(46)); sp.leftMargin=dp(8); composer.addView(send,sp);
