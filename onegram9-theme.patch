@@ -1,0 +1,188 @@
+From 7da26c7f8b49ead0e27e271ec24c0c28f95cad40 Mon Sep 17 00:00:00 2001
+From: NozomilaQ <aiharaenjuwaifu@gmail.com>
+Date: Wed, 23 Dec 2026 10:34:08 +0700
+Subject: [PATCH] Add OneGram 9 theme foundation
+
+---
+ .../org/telegram/ui/MainTabsActivity.java     | 17 +++--
+ .../ui/onegram/OneGramResourcesProvider.java  | 42 ++++++++++
+ .../org/telegram/ui/onegram/OneGramTheme.java | 76 +++++++++++++++++++
+ 3 files changed, 127 insertions(+), 8 deletions(-)
+ create mode 100644 TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramResourcesProvider.java
+ create mode 100644 TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramTheme.java
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index ff1bbd63b..938b43fd9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -366,20 +366,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+     @Override
+     public View createView(Context context) {
+         super.createView(context);
++        Theme.ResourcesProvider tabsResourceProvider = new org.telegram.ui.onegram.OneGramResourcesProvider(resourceProvider);
+         tabletLayout = false;
+ 
+-        tabsView = new MainTabsLayout(context, resourceProvider);
++        tabsView = new MainTabsLayout(context, tabsResourceProvider);
+         tabsView.setClipChildren(false);
+         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
+         tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+ 
+         tabs = new GlassTabView[INDEX_PROFILE + 1];
+-        tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
+-        tabs[INDEX_NEWS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
+-        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
+-        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
+-        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
+-        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
++        tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, tabsResourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
++        tabs[INDEX_NEWS] = GlassTabView.createMainTab(context, tabsResourceProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
++        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, tabsResourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
++        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, tabsResourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
++        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, tabsResourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
++        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, tabsResourceProvider, currentAccount, R.string.MainTabsProfile);
+         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
+         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
+         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
+@@ -432,7 +433,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
+         iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
+ 
+-        tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
++        tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(tabsResourceProvider));
+         tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+         tabsView.setBackground(tabsViewBackground);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramResourcesProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramResourcesProvider.java
+new file mode 100644
+index 000000000..1fcfc121d
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramResourcesProvider.java
+@@ -0,0 +1,42 @@
++package org.telegram.ui.onegram;
++
++import org.telegram.ui.ActionBar.Theme;
++
++public final class OneGramResourcesProvider implements Theme.ResourcesProvider {
++
++    private final Theme.ResourcesProvider original;
++
++    public OneGramResourcesProvider(Theme.ResourcesProvider original) {
++        this.original = original;
++    }
++
++    @Override
++    public int getColor(int key) {
++        OneGramTheme.Palette palette = OneGramTheme.getPalette();
++
++        if (key == Theme.key_glass_targetMainTabs) {
++            return palette.surface;
++        }
++        if (key == Theme.key_glass_tabSelected) {
++            return palette.accent;
++        }
++        if (key == Theme.key_glass_tabSelectedText) {
++            return palette.accent;
++        }
++        if (key == Theme.key_glass_tabUnselected) {
++            return palette.textSecondary;
++        }
++
++        return Theme.getColor(key, original);
++    }
++
++    @Override
++    public boolean isDark() {
++        return original != null ? original.isDark() : Theme.isCurrentThemeDark();
++    }
++
++    @Override
++    public Theme.ResourcesProvider getWindowsProvider() {
++        return original != null ? original.getWindowsProvider() : this;
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramTheme.java b/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramTheme.java
+new file mode 100644
+index 000000000..0358a437a
+--- /dev/null
++++ b/TMessagesProj/src/main/java/org/telegram/ui/onegram/OneGramTheme.java
+@@ -0,0 +1,76 @@
++package org.telegram.ui.onegram;
++
++import android.graphics.Color;
++import android.graphics.drawable.GradientDrawable;
++
++import org.telegram.ui.ActionBar.Theme;
++
++public final class OneGramTheme {
++
++    private OneGramTheme() {}
++
++    public static final float CARD_RADIUS = 24f;
++    public static final float SURFACE_RADIUS = 20f;
++
++    public static final class Palette {
++        public final int background;
++        public final int surface;
++        public final int surfaceSecondary;
++        public final int textPrimary;
++        public final int textSecondary;
++        public final int accent;
++        public final int divider;
++
++        private Palette(int background, int surface, int surfaceSecondary,
++                        int textPrimary, int textSecondary, int accent, int divider) {
++            this.background = background;
++            this.surface = surface;
++            this.surfaceSecondary = surfaceSecondary;
++            this.textPrimary = textPrimary;
++            this.textSecondary = textSecondary;
++            this.accent = accent;
++            this.divider = divider;
++        }
++    }
++
++    private static final Palette LIGHT = new Palette(
++            Color.rgb(248, 248, 250),
++            Color.WHITE,
++            Color.rgb(240, 240, 245),
++            Color.rgb(28, 27, 32),
++            Color.rgb(110, 110, 120),
++            Color.rgb(49, 103, 210),
++            Color.rgb(225, 225, 230)
++    );
++
++    private static final Palette DARK = new Palette(
++            Color.rgb(18, 18, 20),
++            Color.rgb(30, 30, 33),
++            Color.rgb(42, 42, 46),
++            Color.rgb(245, 245, 248),
++            Color.rgb(165, 165, 175),
++            Color.rgb(130, 170, 255),
++            Color.rgb(55, 55, 60)
++    );
++
++    public static Palette getPalette() {
++        return Theme.isCurrentThemeDark() ? DARK : LIGHT;
++    }
++
++    public static GradientDrawable createCardBackground() {
++        Palette palette = getPalette();
++        GradientDrawable drawable = new GradientDrawable();
++        drawable.setColor(palette.surface);
++        drawable.setCornerRadius(CARD_RADIUS);
++        drawable.setStroke(1, palette.divider);
++        return drawable;
++    }
++
++    public static GradientDrawable createSurfaceBackground() {
++        Palette palette = getPalette();
++        GradientDrawable drawable = new GradientDrawable();
++        drawable.setColor(palette.surfaceSecondary);
++        drawable.setCornerRadius(SURFACE_RADIUS);
++        return drawable;
++    }
++}
+-- 
+2.98.0
+

@@ -1,0 +1,57 @@
+name: Build OneGram 9 Telegram APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'onegram9-theme.patch'
+      - '.github/workflows/build-telegram.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OneGram 9
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Download Telegram source
+        run: |
+          git clone https://github.com/DrKLO/Telegram.git telegram
+          cd telegram
+          git checkout 4a0740dc2
+          git submodule update --init --recursive
+
+      - name: Apply OneGram 9 patch
+        run: |
+          cd telegram
+          git apply ../onegram9-theme.patch
+
+      - name: Build APK
+        run: |
+          cd telegram
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneGram9-Telegram-debug
+          path: telegram/TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          if-no-files-found: error
